@@ -1,0 +1,33 @@
+# Large model weights — fetch with: python3 download_model.py
+/onnx/
+
+# Private API keys and local config
+*.key
+.env
+.env.*
+/config.local.json
+
+# Generated audio (see samples/ for committed examples)
+/*.wav
+/*.mp3
+
+# Logs and runtime files
+*.log
+*.part
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

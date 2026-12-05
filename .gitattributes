@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.wav binary
+*.gz binary
+*.onnx binary
