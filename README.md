@@ -33,6 +33,12 @@ python3 download_model.py        # ~91 MB, resumable; skipped if present
 
 Open **http://127.0.0.1:8765/** in a browser.
 
+### Prebuilt download
+
+To skip the separate model download, grab **`odia-tts-full.zip`** from the
+[v1.0.0 release](https://github.com/Bikasmahanta/odia-tts/releases/tag/v1.0.0),
+extract it, install the requirements, and run `./start.sh`.
+
 On Termux/Android:
 
 ```sh
