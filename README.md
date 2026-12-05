@@ -22,7 +22,7 @@ your device using [Indic Tiny TTS Odia](https://huggingface.co/sulabhkatiyar/ind
 ## Quick start
 
 ```sh
-git clone https://github.com/<your-user>/odia-tts.git
+git clone https://github.com/Bikasmahanta/odia-tts.git
 cd odia-tts
 
 python3 -m pip install -r requirements.txt
