@@ -345,21 +345,6 @@ Native Odia voices:
 | Biswajit *(default)* | `fb2024d0-91a6-4bf7-83bf-a0f8360defc7` |
 | Subhash | `5df10d10-7f30-439e-bbea-4dcb373031c9` |
 
-### Plans, models and credits
-
-| Plan | Price/mo | Credits/mo | Library voices via API | Commercial use | Custom voice slots |
-| --- | --- | --- | --- | --- | --- |
-| Free | $0 | 10,000 | ✗ (blocked) | ✗ | 3 |
-| Starter | $6 | 30,000 | ✓ | ✓ | 10 |
-| Creator | $22 | 121,000 | ✓ (some voices need Creator) | ✓ | 30 |
-| Pro | $99 | 600,000 | ✓ | ✓ | 160 |
-| Scale | $299 | 1,800,000 | ✓ | ✓ | 660 |
-| Business | $990 | 6,000,000 | ✓ | ✓ | 2,200 |
-| Enterprise | custom | custom | ✓ | ✓ | custom |
-
-Models: Eleven v4, Eleven v3 and Multilingual v2 are available on every plan
-(including Free); Free only blocks *library* voices through the API.
-
 `GET /credits` returns the ElevenLabs plan and credit balance. It needs the API
 key to have the **User: Read** (`user_read`) permission — without it ElevenLabs
 answers 401 and the UI shows “—”.
@@ -528,9 +513,3 @@ outputs from the offline engine.
 - **AI4Bharat Indic Parler-TTS**: model weights are Apache-2.0; this app calls a
   community Replicate deployment, governed by your Replicate terms and that
   deployment's usage. Cloud only.
-
-If you use the model in academic work, cite the model card and:
-
-> Praveen Srinivasa Varadhan, Ashwin Sankar, Giri Raju and Mitesh M. Khapra.
-> *Rasa: Building Expressive Speech Synthesis Systems for Indian Languages in
-> Low-resource Settings.* INTERSPEECH 2024.
