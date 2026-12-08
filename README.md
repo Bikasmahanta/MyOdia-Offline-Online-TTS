@@ -1,21 +1,32 @@
-# My TTS — Odia text to speech
+# <img src="static/logo.svg" alt="MyOdia TTS logo" width="44" align="top"> MyOdia TTS — Odia text to speech
 
 A local Odia text-to-speech engine with a web UI. It works **fully offline** on
 your device using [Indic Tiny TTS Odia](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-odia)
 (22.5M params, ONNX, no PyTorch). If you add API keys, the same app can also use
-**Sarvam Bulbul v3 / v4 Flash** or **ElevenLabs (Eleven v3)** in the cloud.
+**Sarvam Bulbul v3 / v4 Flash**, **ElevenLabs (Eleven v3)**, **Cartesia Sonic**,
+**Voicefinder (Voyager 1)**, **Maya Research (Maya Calyx / Maya 2 Native)** or
+**AI4Bharat Indic Parler-TTS** in the cloud.
 
-> **Offline by default.** The offline engine never sends text anywhere. Bulbul
-> and ElevenLabs are cloud APIs: those modes need internet and send the text to
-> their servers.
+> **Offline by default.** The offline engine never sends text anywhere. Bulbul,
+> ElevenLabs, Cartesia, Voicefinder, Maya and Indic Parler-TTS are cloud APIs:
+> those modes need internet and send the text to their servers.
 
 ## Features
 
 - Offline Odia synthesis at ~6.8× real time on a mid-range CPU
 - Female and male Odia voices
 - Web UI with progress bar and usage stats (characters, audio length, time)
+- Header with logo and GitHub link, footer with social links
+- Live balance cards: ElevenLabs plan/credits, Sarvam app usage, Cartesia,
+  Voicefinder, Maya and Indic Parler-TTS dashboards
 - Optional Sarvam Bulbul v3 / v4 Flash engines (11 Indic languages)
 - Optional ElevenLabs Eleven v3 engine (auto-detects Odia)
+- Optional Cartesia Sonic and Voicefinder Voyager 1 engines with Odia artists
+- Optional Maya Research engines: Maya Calyx (26 artists) and Maya 2 Native
+  (Ananya and Arjun) across all 11 Indian languages, including Odia
+- Optional AI4Bharat Indic Parler-TTS engine (20 official Indic languages plus
+  Indian English; Punjabi also works unofficially) with description-controlled
+  voices and Odia speakers Manas and Debjani
 - CLI and HTTP API
 - Save API keys from the UI; keys are stored privately with mode `600`
 
@@ -115,8 +126,14 @@ pages can call it.
 | `GET /tts` | Synthesize from query parameters |
 | `POST /tts` | Synthesize from JSON or form body |
 | `GET /health` | Engine status and configured keys |
-| `GET /voices` | Offline, Bulbul and ElevenLabs voice lists |
-| `POST /config/key` | Save an API key (`{"provider":"sarvam"\|"elevenlabs","key":"…"}`) |
+| `GET /voices` | Offline, Bulbul, ElevenLabs, Cartesia, Voicefinder, Maya, Indic Parler-TTS and both local engines' voice lists |
+| `GET /credits` | ElevenLabs plan and credits (`?refresh=1` bypasses the cache) |
+| `GET /credits?provider=sarvam` | Sarvam local usage counter |
+| `GET /credits?provider=cartesia` | Cartesia balance (admin key required) |
+| `GET /credits?provider=voicefinder` | Voicefinder plan and remaining characters |
+| `GET /credits?provider=maya` | Maya local usage counter and studio link |
+| `GET /credits?provider=parler` | Indic Parler-TTS local usage counter and billing link |
+| `POST /config/key` | Save an API key (`{"provider":"sarvam"\|"elevenlabs"\|"cartesia"\|"voicefinder"\|"maya"\|"parler","key":"…"}`) |
 
 ### Usage headers
 
@@ -124,8 +141,8 @@ Every `/tts` response reports usage so clients can display it:
 
 | Header | Meaning |
 |---|---|
-| `X-Engine` | `offline`, `bulbul` or `elevenlabs` |
-| `X-Model` | `indic-tiny-tts-odia`, `bulbul:v3`, `bulbul:v4-flash` or `eleven_v3` |
+| `X-Engine` | `offline`, `bulbul`, `elevenlabs`, `cartesia`, `voicefinder`, `maya` or `parler` |
+| `X-Model` | `indic-tiny-tts-odia`, `bulbul:v3`, `bulbul:v4-flash`, `eleven_v3`, `sonic-3.6`, `voyager-1`, `Maya Calyx`, `Maya 2 Native` or `indic-parler-tts` |
 | `X-Chars` | Characters sent (cloud engines bill per character) |
 | `X-Audio-Seconds` | Length of the generated audio |
 | `X-Gen-Seconds` | Server-side generation time |
@@ -149,6 +166,11 @@ printf '%s' 'YOUR_KEY' > ~/.config/odia-tts/elevenlabs.key   # or sarvam.key
 chmod 600 ~/.config/odia-tts/elevenlabs.key
 ```
 
+The other key files are `cartesia.key`, `voicefinder.key`, `maya.key` and
+`replicate.key` in the same directory; the equivalent environment variables are
+`CARTESIA_API_KEY`, `VOICEFINDER_API_KEY`, `MAYA_API_KEY` and
+`REPLICATE_API_TOKEN`.
+
 ## Languages
 
 | Engine | Languages |
@@ -156,6 +178,10 @@ chmod 600 ~/.config/odia-tts/elevenlabs.key
 | Offline (Indic Tiny TTS) | **Odia only** |
 | Bulbul v3 / v4 Flash | Odia, Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, English |
 | ElevenLabs (Eleven v3) | Auto-detected; supports Odia and many more |
+| Cartesia Sonic | Odia plus many other languages |
+| Voicefinder (Voyager 1) | Odia plus 55+ languages |
+| Maya Research | Odia, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Indian English |
+| Indic Parler-TTS | 20 official Indic languages (including Odia) plus Indian English; Punjabi also works unofficially |
 
 In the API, pass `language` as an ISO code (`or`, `hi`, `bn`, `ta`, `te`, `mr`,
 `gu`, `kn`, `ml`, `pa`, `en`). The offline engine rejects non-Odia languages
@@ -209,20 +235,245 @@ as shown above, then pick **ElevenLabs (cloud)**.
 curl -G 'http://127.0.0.1:8765/tts' \
   --data-urlencode 'text=ନମସ୍କାର' \
   --data-urlencode 'engine=elevenlabs' \
-  --data-urlencode 'voice=<voice_id>' \
+  --data-urlencode 'voice=Bella' \
   --data-urlencode 'speed=1.0' -o eleven.wav
 ```
 
+The curated Odia artist voices (Swastik M, Sabyasachi, …) have been removed.
+The built-in list is now the classic ElevenLabs voice set plus the account's
+Odia voices, each tagged with its plan tier in `/voices` (`"tier"`).
+
+The default voice is **Bella** (used when `engine=elevenlabs` is requested
+without a `voice`). Override it with `ELEVENLABS_DEFAULT_VOICE=<voice_id>`.
+
+#### Free (verified on this account's Free key)
+
+| Voice | Voice ID | Tier |
+| --- | --- | --- |
+| Bella *(default)* | `EXAVITQu4vr4xnSDxMaL` | free |
+| Antoni | `ErXwobaYiN019PkySvjV` | free |
+| Arnold | `VR6AewLTigWG4xSOukaG` | free |
+| Adam | `pNInz6obpgDQGcFmaJgB` | free |
+| Lily | `pFZP5JQG7iQjIQuC4Bku` | free |
+| George | `JBFqnCBsd6RMkjVDRZzb` | free |
+
+#### Classic voices
+
+These are library voices: on Free the API answers `402 paid_plan_required`.
+They work after upgrading.
+
+| Voice | Voice ID |
+| --- | --- |
+| Rachel | `21m00Tcm4TlvDq8ikWAM` |
+| Domi | `AZnzlk1XvdvUeBnXmlld` |
+| Elli | `MF3mGyEYCl7XYWbV9V6O` |
+| Josh | `TxGEqnHWrfWFTfGW9XjX` |
+| Sam | `yoZ06aMxZJJ28mfd3POQ` |
+| Charlotte | `XB0fDUnXU5powFXDhCwa` |
+| Grace | `oWAxZDx7w5VEj9dCyTzz` |
+| Dorothy | `ThT5KcBeYPX3keUQqHPh` |
+| Emily | `LcfcDJNUP1GQjkzn1xUU` |
+| Michael | `flq6f7yk4E4fJM5XTYuZ` |
+
+The newer premade set (Callum, Charlie, Daniel, Alice, Matilda, Will, Jessica,
+Eric, Chris, Brian, Bill, Roger, Laura, River, Harry, Liam) is tagged
+`quota`: it could not be tested because the key's free character quota was
+exhausted during verification.
+
+#### Odia voices
+
+| Voice | Voice ID | Tier |
+| --- | --- | --- |
+| Barsha | `Zcdoxp4Mfxbmk4fIwInk` | paid (402 on Free) |
+| Dia | `R5wipoTROJYodqSRKyew` | paid (402 on Free) |
+
+## Cartesia Sonic (optional)
+
+Create an API key at <https://play.cartesia.ai/keys>, paste it into **API keys →
+Cartesia API key**, then pick **Cartesia Sonic (cloud)**.
+
+```sh
+curl -G 'http://127.0.0.1:8765/tts' \
+  --data-urlencode 'text=ନମସ୍କାର' \
+  --data-urlencode 'engine=cartesia' \
+  --data-urlencode 'voice=Sarthak' \
+  --data-urlencode 'speed=1.0' -o cartesia.wav
+```
+
+- Model: `sonic-3.6` (override with `CARTESIA_MODEL`); API version header
+  `2026-08-14` (override with `CARTESIA_VERSION`).
+- Output: WAV, 24 kHz mono. Text is split at 2,400 characters.
+- Free plan: 20,000 credits/month, and the Odia library voices below work on it.
+- Balance card: `GET /credits?provider=cartesia` calls Cartesia's `/balance`.
+  That endpoint needs an **admin** key (`sk_car_admin_…`); with a normal key the
+  card shows a hint and links to the dashboard instead.
+
+Odia artists from the Cartesia voice library:
+
+| Voice | Voice ID |
+| --- | --- |
+| Sarthak *(default)* | `998c6d1b-0bd0-4d27-bce7-ed030e3c9e6c` |
+| Akash | `cc71692b-f326-499b-8f8f-90a415b4d3fb` |
+| Debashish | `29fae03b-356a-4c74-9441-c5341d5557d4` |
+| Geeta | `3cd7da94-509d-4a2a-b0f0-67fd39fe4e8e` |
+| Barsha | `6726f351-819a-4a2d-9749-097a261d314a` |
+
+## Voicefinder (optional)
+
+Create a `vf_…` key at <https://voicefinder.io/app/developers>, paste it into
+**API keys → Voicefinder API key**, then pick **Voicefinder (cloud)**.
+
+```sh
+curl -G 'http://127.0.0.1:8765/tts' \
+  --data-urlencode 'text=ନମସ୍କାର' \
+  --data-urlencode 'engine=voicefinder' \
+  --data-urlencode 'voice=Biswajit' \
+  --data-urlencode 'speed=1.0' -o voicefinder.wav
+```
+
+- Model: `voyager-1`; `language=or` is sent with every request.
+- Output: WAV (the API reports the delivered rate in `x-output-format`). Text
+  is sent up to ~9,800 characters; the API limit is 10,000 per request.
+- Free plan: 10,000 characters/month. `GET /credits?provider=voicefinder` reads
+  the plan, remaining characters and reset date from
+  `/v1/user/subscription`.
+
+Native Odia voices:
+
+| Voice | Voice ID |
+| --- | --- |
+| Biswajit *(default)* | `fb2024d0-91a6-4bf7-83bf-a0f8360defc7` |
+| Subhash | `5df10d10-7f30-439e-bbea-4dcb373031c9` |
+
+### Plans, models and credits
+
+| Plan | Price/mo | Credits/mo | Library voices via API | Commercial use | Custom voice slots |
+| --- | --- | --- | --- | --- | --- |
+| Free | $0 | 10,000 | ✗ (blocked) | ✗ | 3 |
+| Starter | $6 | 30,000 | ✓ | ✓ | 10 |
+| Creator | $22 | 121,000 | ✓ (some voices need Creator) | ✓ | 30 |
+| Pro | $99 | 600,000 | ✓ | ✓ | 160 |
+| Scale | $299 | 1,800,000 | ✓ | ✓ | 660 |
+| Business | $990 | 6,000,000 | ✓ | ✓ | 2,200 |
+| Enterprise | custom | custom | ✓ | ✓ | custom |
+
+Models: Eleven v4, Eleven v3 and Multilingual v2 are available on every plan
+(including Free); Free only blocks *library* voices through the API.
+
+`GET /credits` returns the ElevenLabs plan and credit balance. It needs the API
+key to have the **User: Read** (`user_read`) permission — without it ElevenLabs
+answers 401 and the UI shows “—”.
+
+`GET /credits?provider=sarvam` returns Sarvam's plan plus local app usage
+(characters/requests). Sarvam has no public balance API, so the actual
+“Credits Left” value is dashboard-only (`Settings → Billing`); the server keeps
+its own character counter in `~/.config/odia-tts/sarvam_usage.json`.
+
+In the UI the balance card follows the selected engine: ElevenLabs card for
+`elevenlabs`, Sarvam card for `bulbul*`, Cartesia card for `cartesia`,
+Voicefinder card for `voicefinder`, Maya card for `maya`, Indic Parler-TTS card
+for `parler`; all are hidden for `offline`.
+
+- Engine values: `elevenlabs` (Eleven v3). The old `elevenlabs-legacy` engine
+  and its “older version” selector option were removed; old aliases
+  (`elevenlabs-old`, `elevenlabs-older`, `11labs-old`) now map to `elevenlabs`.
 - Model: `eleven_v3` (override with `ELEVENLABS_MODEL`).
 - Output: WAV, 24 kHz mono.
 - `speed` maps to ElevenLabs `voice_settings.speed` (0.7–1.2).
 - Text is split at 2,500 characters and the WAV chunks are joined.
-- To use shared-library Odia voices (Barsha, Manohar, Archita, Swastik,
-  Pratyasha, etc.), open each voice in ElevenLabs and click **Add to My Voices**
-  first; they then appear in the Artist list.
 - If your key cannot list voices, add **Voices: Read** (`voices_read`) to the
   key, or paste a voice ID into the optional field in the UI.
 - Requires internet and an ElevenLabs API key.
+
+## Maya Research (optional)
+
+Create a key at the [Maya studio](https://www.mayaresearch.ai/studio/developers)
+(access is currently limited), paste it into **API keys → Maya API key**, then
+pick **Maya Research (cloud)**. Engine aliases `maya-research`, `maya2`,
+`maya-2`, `calyx` and `maya-calyx` also map to `maya`.
+
+The **Maya model** selector exposes the hosted models:
+
+| Model | Voices | Notes |
+| --- | --- | --- |
+| Maya Calyx *(default)* | 26 artists — Aarav, Amit, Arushi, Diya, Gargi, Kabir, Kavita, Nila, Neeraj, Neha, Rahul, Rehan, Riya, Rohan, Sagar, Sagar M, Samar, Sana, Seema, Shailika, Shreeraj, Tarini, Tripti, Vikas, Vikram, Zara | All 11 languages; artist voices |
+| Maya 2 Native | Ananya, Arjun | All 11 languages |
+| Maya 2 Native Emotional | Ananya, Arjun | Supports emotion tags in the text |
+| Maya 2 Global | Ananya, Arjun | HTTP only |
+
+```sh
+curl -G 'http://127.0.0.1:8765/tts' \
+  --data-urlencode 'text=ନମସ୍କାର, ଆପଣ କେମିତି ଅଛନ୍ତି?' \
+  --data-urlencode 'engine=maya' \
+  --data-urlencode 'model=Maya Calyx' \
+  --data-urlencode 'voice=Tarini' \
+  --data-urlencode 'language=or' \
+  -o maya.wav
+```
+
+- Endpoint: `POST https://tts.mayaresearch.ai/v1/tts` with a Bearer key.
+- Output: headerless 24 kHz mono `pcm_s16le`; the server wraps it in a WAV
+  header and reads the real rate from the `content-type` header.
+- Voice and model names are **case-sensitive**; an unknown name is rejected by
+  the API with the valid roster.
+- `language` must match the script. Leave it out for code-mixed text; the API
+  then auto-detects.
+- `speed` is ignored because Maya's hosted API has no documented speed field.
+- Maya has no public balance endpoint. `GET /credits?provider=maya` returns this
+  app's own character/audio/request counters
+  (`~/.config/odia-tts/maya_usage.json`) and links to the studio for billing.
+
+## AI4Bharat Indic Parler-TTS (optional)
+
+Indic Parler-TTS is AI4Bharat's 0.9B multilingual model. It officially speaks
+20 Indic languages plus Indian English, and it is description-controlled: pick a
+speaker name or write a caption describing pitch, pace, emotion and recording
+quality. The language is detected from the text. Punjabi also works unofficially.
+
+Local inference needs PyTorch plus a multi-gigabyte checkpoint, so this app
+calls the hosted Replicate deployment
+[`sruthiselvaraj/indicparlertts`](https://replicate.com/sruthiselvaraj/indicparlertts).
+Create a token at <https://replicate.com/account/api-tokens>, paste it into
+**API keys → Replicate API token**, then pick **Indic Parler-TTS (cloud)**.
+Engine aliases `indic-parler-tts`, `indic_parler_tts`, `indic-parler`,
+`indicparler`, `parler-tts` and `ai4bharat` map to `parler`.
+
+Odia speakers are **Manas** (default) and **Debjani**. The full roster follows
+the model card, for example Hindi: Rohit, Divya, Aman, Rani; Bengali: Arjun,
+Aditi, Tapan, Rashmi, Arnav, Riya; Tamil: Kavitha, Jaya; Telugu: Prakash,
+Lalitha, Kiran; Malayalam: Anjali, Anju, Harish.
+
+```sh
+curl -G 'http://127.0.0.1:8765/tts' \
+  --data-urlencode 'text=ନମସ୍କାର, ଆପଣ କେମିତି ଅଛନ୍ତି?' \
+  --data-urlencode 'engine=parler' \
+  --data-urlencode 'voice=Debjani' \
+  --data-urlencode 'language=or' \
+  -o parler.wav
+```
+
+Custom caption:
+
+```sh
+curl -G 'http://127.0.0.1:8765/tts' \
+  --data-urlencode 'text=ନମସ୍କାର' \
+  --data-urlencode 'engine=parler' \
+  --data-urlencode 'description=A warm female Odia speaker, slow pace, very clear audio' \
+  -o parler-custom.wav
+```
+
+- Endpoint: Replicate `POST /v1/predictions`, then poll until `succeeded`.
+- Input: `prompt` (the text) and `description` (the voice caption).
+- Output: WAV; the server validates the RIFF header before returning it.
+- A free-text `description` overrides the speaker preset. Use it for emotion,
+  pace, pitch and recording quality.
+- The language is detected from the text, so keep the selected language and the
+  script in sync; code-mixed text works without pinning a language.
+- `speed` is ignored; put pace changes in the description.
+- Replicate has no public balance endpoint. `GET /credits?provider=parler`
+  returns this app's counters (`~/.config/odia-tts/parler_usage.json`) and links
+  to billing. The hosted model runs on CPU, so requests can take tens of
+  seconds and are billed by Replicate per second of compute.
 
 ## Performance
 
@@ -236,8 +487,8 @@ outputs from the offline engine.
 
 ## Troubleshooting
 
-- **"Offline model supports Odia only"** — choose Bulbul or ElevenLabs for other
-  languages.
+- **"Offline model supports Odia only"** — choose Bulbul, ElevenLabs, Cartesia,
+  Voicefinder, Maya or Indic Parler-TTS for other languages.
 - **ONNX Runtime "Unsupported platform (android)" warning** — harmless; it still
   runs.
 - **ElevenLabs "missing_permissions"** — enable **Voices: Read** on the API key
@@ -245,6 +496,19 @@ outputs from the offline engine.
 - **No ElevenLabs voices** — add shared-library voices to **My Voices** in your
   ElevenLabs account.
 - **Port already in use** — pass `--port 9000` (or another free port).
+
+## Branding
+
+- Logo: `static/logo.svg` (vector) and `static/logo.png` (1024×1024 export),
+  served at `/logo.svg` and `/logo.png`; the SVG is also used as the favicon.
+  Edit the colours in the SVG's `<defs>` to rebrand, then re-export with
+  `rsvg-convert -w 1024 -h 1024 static/logo.svg -o static/logo.png`.
+- The web UI header shows the logo, the **MyOdia TTS** wordmark and a GitHub
+  button; the footer lists social handles and the licence/API links.
+- Social links live in the footer markup in `server.py` (`class="socials"`):
+  Facebook `@Admin.bikash`, X `@Bikasgaming`, Instagram `@Bikashgaming`,
+  Telegram `t.me/Bikashgaming`, YouTube `@techbikashofficial`, GitHub
+  `@Bikasmahanta`. Each has an inline SVG icon and shows its handle.
 
 ## Licences and credits
 
@@ -256,6 +520,14 @@ outputs from the offline engine.
 - **Sarvam Bulbul**: governed by your Sarvam API terms; cloud only.
 - **ElevenLabs**: governed by your ElevenLabs terms and voice licences; cloud
   only.
+- **Cartesia**: governed by your Cartesia terms and voice licences; cloud only.
+- **Voicefinder**: governed by your Voicefinder terms and voice licences;
+  cloud only.
+- **Maya Research**: governed by your Maya Research terms and voice licences;
+  cloud only.
+- **AI4Bharat Indic Parler-TTS**: model weights are Apache-2.0; this app calls a
+  community Replicate deployment, governed by your Replicate terms and that
+  deployment's usage. Cloud only.
 
 If you use the model in academic work, cite the model card and:
 
